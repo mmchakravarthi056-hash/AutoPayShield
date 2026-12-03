@@ -1,0 +1,373 @@
+
+{% extends 'base.html' %}
+{% block title %}Smart Insights{% endblock %}
+
+{% block content %}
+
+<div class="si-page">
+
+    <div class="si-heading">
+        <div>
+            <div class="eyebrow">SMART MONEY TOOLS</div>
+            <h1>Subscription Insights <span>✦</span></h1>
+            <p>Your personal subscription intelligence centre.</p>
+        </div>
+
+        <a href="{{ url_for('dashboard.index') }}" class="si-back-btn">
+            <i class="fa-solid fa-arrow-left"></i>
+            Dashboard
+        </a>
+    </div>
+
+    <!-- TOP STATISTICS -->
+
+    <div class="si-stats-grid">
+
+        <section class="si-card si-health-card">
+            <div class="si-card-heading">
+                <div>
+                    <span class="si-label">SUBSCRIPTION HEALTH</span>
+                    <h2>Health Score</h2>
+                </div>
+                <span class="si-icon purple">
+                    <i class="fa-solid fa-heart-pulse"></i>
+                </span>
+            </div>
+
+            <div class="si-health-content">
+
+                <div class="si-score-ring"
+                     style="--score: {{ health_score|int }};">
+                    <div class="si-score-inner">
+                        <strong>{{ health_score }}</strong>
+                        <small>/100</small>
+                    </div>
+                </div>
+
+                <div class="si-health-description">
+                    <span class="si-health-status">
+                        {% if health_score >= 80 %}
+                            Excellent!
+                        {% elif health_score >= 55 %}
+                            Room to improve
+                        {% else %}
+                            Needs attention
+                        {% endif %}
+                    </span>
+
+                    <p>Based on your reminders, renewals and active plans.</p>
+                </div>
+
+            </div>
+
+            <div class="si-tips-list">
+                {% for tip in tips %}
+                <div class="si-tip">
+                    <i class="fa-solid fa-lightbulb"></i>
+                    <span>{{ tip }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="si-card si-spending-card">
+
+            <div class="si-card-heading">
+                <div>
+                    <span class="si-label">FINANCIAL OVERVIEW</span>
+                    <h2>Spending Snapshot</h2>
+                </div>
+                <span class="si-icon green">
+                    <i class="fa-solid fa-wallet"></i>
+                </span>
+            </div>
+
+            <div class="si-spending-main">
+                <small>Estimated monthly spending</small>
+                <strong>₹{{ '%.2f'|format(monthly) }}</strong>
+                <span>₹{{ '%.2f'|format(yearly) }} estimated yearly</span>
+            </div>
+
+            <div class="si-mini-stats">
+
+                <div>
+                    <span class="si-mini-icon blue">
+                        <i class="fa-solid fa-layer-group"></i>
+                    </span>
+                    <div>
+                        <small>Active plans</small>
+                        <b>{{ active_count }}</b>
+                    </div>
+                </div>
+
+                <div>
+                    <span class="si-mini-icon orange">
+                        <i class="fa-solid fa-calendar-day"></i>
+                    </span>
+                    <div>
+                        <small>Upcoming renewals</small>
+                        <b>{{ due_soon|length }}</b>
+                    </div>
+                </div>
+
+                <div>
+                    <span class="si-mini-icon pink">
+                        <i class="fa-solid fa-gift"></i>
+                    </span>
+                    <div>
+                        <small>Free trials</small>
+                        <b>{{ trials|length }}</b>
+                    </div>
+                </div>
+
+                <div>
+                    <span class="si-mini-icon purple">
+                        <i class="fa-solid fa-chart-pie"></i>
+                    </span>
+                    <div>
+                        <small>Top category</small>
+                        <b>{{ top_category }}</b>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </div>
+
+    <!-- DUPLICATE DETECTOR -->
+
+    <section class="si-card si-section-card">
+
+        <div class="si-card-heading">
+            <div>
+                <span class="si-label">SMART DETECTION</span>
+                <h2><i class="fa-solid fa-copy"></i> Duplicate Subscription Detector</h2>
+                <p>Find subscriptions with matching names.</p>
+            </div>
+            <span class="si-icon orange">
+                <i class="fa-solid fa-clone"></i>
+            </span>
+        </div>
+
+        {% for item in duplicates %}
+
+        <div class="si-list-row">
+            <span class="si-row-icon orange">
+                <i class="fa-solid fa-copy"></i>
+            </span>
+
+            <div class="si-row-info">
+                <b>{{ item.name }}</b>
+                <small>{{ item.count }} matching records found</small>
+            </div>
+
+            <strong>₹{{ '%.2f'|format(item.monthly_cost) }}/month</strong>
+        </div>
+
+        {% else %}
+
+        <div class="si-empty">
+            <i class="fa-solid fa-circle-check"></i>
+            <div>
+                <b>No matching subscription names found!</b>
+                <p>Your active subscription names look unique.</p>
+            </div>
+        </div>
+
+        {% endfor %}
+
+        <p class="si-footnote">
+            Matching names are potential duplicates, not confirmed duplicate payments.
+        </p>
+
+    </section>
+
+    <!-- SAVINGS AND RISK ALERTS -->
+
+    <div class="si-two-column">
+
+        <section class="si-card si-section-card">
+
+            <div class="si-card-heading">
+                <div>
+                    <span class="si-label">MONEY MANAGEMENT</span>
+                    <h2><i class="fa-solid fa-piggy-bank"></i> Smart Savings Advisor</h2>
+                    <p>Recommendations to manage your expenses.</p>
+                </div>
+                <span class="si-icon green">
+                    <i class="fa-solid fa-coins"></i>
+                </span>
+            </div>
+
+            {% for tip in savings_tips %}
+
+            <div class="si-advisor-item">
+                <i class="fa-solid fa-lightbulb"></i>
+                <p>{{ tip }}</p>
+            </div>
+
+            {% else %}
+
+            <div class="si-empty">
+                <i class="fa-solid fa-circle-check"></i>
+                <b>No additional savings suggestions right now.</b>
+            </div>
+
+            {% endfor %}
+
+        </section>
+
+        <section class="si-card si-section-card">
+
+            <div class="si-card-heading">
+                <div>
+                    <span class="si-label">PAYMENT AWARENESS</span>
+                    <h2><i class="fa-solid fa-shield-halved"></i> Renewal Risk Alerts</h2>
+                    <p>Renewals and trial expiry dates to review.</p>
+                </div>
+                <span class="si-icon pink">
+                    <i class="fa-solid fa-bell"></i>
+                </span>
+            </div>
+
+            {% for alert in risk_alerts %}
+
+            <div class="si-advisor-item si-risk-item">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <p>{{ alert }}</p>
+            </div>
+
+            {% else %}
+
+            <div class="si-empty">
+                <i class="fa-solid fa-circle-check"></i>
+                <b>No urgent renewal alerts!</b>
+            </div>
+
+            {% endfor %}
+
+        </section>
+
+    </div>
+
+    <!-- FREE TRIAL TRACKER -->
+
+    <section class="si-card si-section-card">
+
+        <div class="si-card-heading">
+            <div>
+                <span class="si-label">TRIAL MANAGEMENT</span>
+                <h2><i class="fa-solid fa-calendar-check"></i> Free Trial Tracker</h2>
+                <p>Monitor your upcoming trial expiry dates.</p>
+            </div>
+            <span class="si-icon purple">
+                <i class="fa-solid fa-hourglass-half"></i>
+            </span>
+        </div>
+
+        {% for trial in trials %}
+
+        <div class="si-list-row">
+
+            <span class="si-trial-logo">
+                {{ trial.name[:1]|upper }}
+            </span>
+
+            <div class="si-row-info">
+                <b>{{ trial.name }}</b>
+                <small>Trial ends {{ trial.trial_end_date }}</small>
+            </div>
+
+            <strong>₹{{ '%.2f'|format(trial.amount) }}</strong>
+
+            <a href="{{ url_for('subscriptions.edit', item_id=trial.id) }}"
+               class="si-review-btn">
+                Review <i class="fa-solid fa-arrow-right"></i>
+            </a>
+
+        </div>
+
+        {% else %}
+
+        <div class="si-empty">
+            <i class="fa-solid fa-calendar-check"></i>
+            <div>
+                <b>No active free trials recorded.</b>
+                <p>Add a free trial to monitor its expiry date.</p>
+            </div>
+        </div>
+
+        {% endfor %}
+
+    </section>
+
+    <!-- SMART ADVISOR -->
+
+    <section class="si-card si-advisor-card">
+
+        <div class="si-card-heading">
+            <div>
+                <span class="si-label">YOUR PERSONAL ASSISTANT</span>
+                <h2><i class="fa-solid fa-wand-magic-sparkles"></i> AutoPayShield Smart Advisor</h2>
+                <p>Ask questions about your subscription records.</p>
+            </div>
+            <span class="si-icon purple">
+                <i class="fa-solid fa-robot"></i>
+            </span>
+        </div>
+
+        <form method="post" class="si-question-form">
+
+            <label for="question">Ask your question</label>
+
+            <div class="si-question-input">
+                <input
+                    id="question"
+                    name="question"
+                    value="{{ question }}"
+                    placeholder="How much do I spend monthly?"
+                    required>
+
+                <button type="submit">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    Ask Advisor
+                </button>
+            </div>
+
+        </form>
+
+        {% if answer %}
+
+        <div class="si-answer">
+            <b><i class="fa-solid fa-robot"></i> AutoPayShield Advisor</b>
+            <p>{{ answer }}</p>
+        </div>
+
+        {% endif %}
+
+        <div class="si-prompts">
+            <span>Monthly spending</span>
+            <span>Yearly spending</span>
+            <span>Duplicate subscriptions</span>
+            <span>Upcoming renewals</span>
+            <span>Free trials</span>
+            <span>How can I save?</span>
+        </div>
+
+        <p class="si-advisor-disclaimer">
+            <i class="fa-solid fa-circle-info"></i>
+            This advisor uses your saved records and existing rule-based logic.
+        </p>
+
+    </section>
+
+    <div class="si-disclaimer">
+        <i class="fa-solid fa-shield-halved"></i>
+        All calculations are estimates based on your saved records.
+        AutoPayShield does not control actual bank payments or cancel provider subscriptions.
+    </div>
+
+</div>
+
+{% endblock %}

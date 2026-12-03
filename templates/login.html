@@ -1,0 +1,252 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Sign in{% endblock %}
+
+{% block content %}
+
+<section class="aps-login">
+
+    <!-- Animated background -->
+    <div class="aps-orb orb-one"></div>
+    <div class="aps-orb orb-two"></div>
+    <div class="aps-orb orb-three"></div>
+
+    <!-- LEFT SIDE: BRAND AND ILLUSTRATION -->
+    <div class="aps-visual">
+
+        <a href="{{ url_for('auth.login') }}" class="aps-logo">
+            <span class="aps-logo-icon">
+                <i class="fa-solid fa-shield-halved"></i>
+            </span>
+            AutoPay<span>Shield</span>
+        </a>
+
+        <div class="aps-visual-content">
+
+            <div class="aps-kicker">
+                <i class="fa-solid fa-sparkles"></i>
+                SMART SUBSCRIPTION PROTECTION
+            </div>
+
+            <h1>
+                Your money.<br>
+                <span>Your permission.</span>
+            </h1>
+
+            <p class="aps-description">
+                Take control of recurring payments.
+                Review renewals, manage subscriptions
+                and make smarter payment decisions.
+            </p>
+
+            <!-- Floating security illustration -->
+            <div class="aps-art">
+
+                <div class="aps-glow"></div>
+
+                <div class="aps-ribbon"></div>
+
+                <div class="aps-payment-card">
+                    <div class="aps-card-top">
+                        <i class="fa-solid fa-credit-card"></i>
+                        <i class="fa-solid fa-wifi"></i>
+                    </div>
+                    <div class="aps-chip"></div>
+                    <div class="aps-card-lines">
+                        <span></span>
+                        <span></span>
+                    </div>
+                    <div class="aps-card-bottom">
+                        <i class="fa-solid fa-lock"></i>
+                        SECURE PAYMENT
+                    </div>
+                </div>
+
+                <div class="aps-shield">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <i class="fa-solid fa-check aps-check"></i>
+                </div>
+
+                <div class="aps-calendar">
+                    <div class="aps-calendar-top">
+                        <i class="fa-regular fa-calendar-check"></i>
+                        <span>RENEWALS</span>
+                    </div>
+                    <div class="aps-calendar-days">
+                        <span>01</span>
+                        <span>08</span>
+                        <span>15</span>
+                        <span>22</span>
+                    </div>
+                    <div class="aps-calendar-bottom">
+                        <i class="fa-solid fa-circle-check"></i>
+                        REMINDER ACTIVE
+                    </div>
+                </div>
+
+                <div class="aps-bell">
+                    <i class="fa-solid fa-bell"></i>
+                </div>
+
+                <div class="aps-refresh">
+                    <i class="fa-solid fa-arrows-rotate"></i>
+                </div>
+
+                <div class="aps-platform"></div>
+
+            </div>
+
+            <div class="aps-features">
+                <div>
+                    <i class="fa-solid fa-shield-halved"></i>
+                    Payment protection
+                </div>
+                <div>
+                    <i class="fa-regular fa-calendar-check"></i>
+                    Renewal reminders
+                </div>
+            </div>
+
+        </div>
+
+        <div class="aps-footer">
+            YOUR MONEY, YOUR PERMISSION.
+            <span>© 2026 AutoPayShield</span>
+        </div>
+
+    </div>
+
+
+    <!-- RIGHT SIDE: LOGIN FORM -->
+    <div class="aps-form-area">
+
+        <div class="aps-login-card">
+
+            <div class="aps-form-logo">
+                <div class="aps-form-shield">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+            </div>
+
+            <div class="aps-welcome">WELCOME BACK</div>
+
+            <h2>Sign in to continue</h2>
+
+            <p class="aps-form-description">
+                Access your financial control center.
+            </p>
+
+            <form method="post"
+                  action="{{ url_for('auth.login') }}"
+                  class="aps-form">
+
+                <label for="email">Email address</label>
+
+                <div class="aps-input">
+                    <i class="fa-regular fa-envelope"></i>
+                    <input
+                        id="email"
+                        type="email"
+                        name="email"
+                        placeholder="Enter your email address"
+                        autocomplete="email"
+                        required>
+                </div>
+
+                <label for="password">Password</label>
+
+                <div class="aps-input">
+                    <i class="fa-solid fa-lock"></i>
+
+                    <input
+                        id="password"
+                        type="password"
+                        name="password"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        required>
+
+                    <button type="button"
+                            class="aps-password-toggle"
+                            id="togglePassword"
+                            aria-label="Show password">
+                        <i class="fa-regular fa-eye"></i>
+                    </button>
+                </div>
+
+                <div class="aps-forgot">
+                    <a href="{{ url_for('auth.forgot_password') }}">
+                        Forgot password?
+                    </a>
+                </div>
+
+                <button type="submit" class="aps-submit">
+                    <span>Sign in to your account</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+
+            </form>
+
+            <div class="aps-divider">
+                <span>SECURE ACCESS</span>
+            </div>
+
+            <p class="aps-register">
+                New to AutoPayShield?
+                <a href="{{ url_for('auth.register') }}">
+                    Create an account
+                </a>
+            </p>
+
+            <div class="aps-security">
+                <i class="fa-solid fa-lock"></i>
+                Your account data stays private and secure.
+            </div>
+
+        </div>
+
+        <div class="aps-mobile-footer">
+            Your Money, Your Permission.
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const password = document.getElementById("password");
+    const toggle = document.getElementById("togglePassword");
+
+    if (password && toggle) {
+
+        toggle.addEventListener("click", function () {
+
+            const show = password.type === "password";
+
+            password.type = show ? "text" : "password";
+
+            toggle.innerHTML = show
+                ? '<i class="fa-regular fa-eye-slash"></i>'
+                : '<i class="fa-regular fa-eye"></i>';
+
+            toggle.setAttribute(
+                "aria-label",
+                show ? "Hide password" : "Show password"
+            );
+
+        });
+
+    }
+
+});
+</script>
+
+{% endblock %}

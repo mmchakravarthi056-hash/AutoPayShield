@@ -1,0 +1,205 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Payment Protection{% endblock %}
+
+{% block content %}
+
+<div class="protection-page">
+
+    <div class="protection-heading">
+        <div>
+            <div class="eyebrow">YOUR CHOICE</div>
+            <h1>Payment protection</h1>
+            <p>Take control of your upcoming subscription decisions.</p>
+        </div>
+
+        <span class="protection-safe-badge">
+            <i class="fa-solid fa-shield-halved"></i>
+            Decision support only
+        </span>
+    </div>
+
+    <div class="protection-notice">
+        <div class="notice-icon">
+            <i class="fa-solid fa-lock"></i>
+        </div>
+        <div>
+            <b>Your money, your permission.</b>
+            <p>Approve, postpone and reject record your intention. They do not authorize, block, cancel or reverse real bank payments.</p>
+        </div>
+    </div>
+
+    <div class="protection-section-heading">
+        <div>
+            <h2>Subscriptions awaiting your decision</h2>
+            <p>Review each service and choose what you want to do.</p>
+        </div>
+
+        <span class="protection-count">
+            {{ subscriptions|length }} subscriptions
+        </span>
+    </div>
+
+    {% if subscriptions %}
+
+    <div class="protection-grid">
+
+        {% for s in subscriptions %}
+
+        {% set service = s.name|lower %}
+
+        <article class="protection-card">
+
+            <div class="protection-card-header">
+
+                <div class="protection-brand
+                    {% if 'netflix' in service %}brand-netflix
+                    {% elif 'google' in service %}brand-google
+                    {% elif 'microsoft' in service %}brand-microsoft
+                    {% elif 'spotify' in service %}brand-spotify
+                    {% elif 'amazon' in service %}brand-amazon
+                    {% elif 'youtube' in service %}brand-youtube
+                    {% elif 'apple' in service %}brand-apple
+                    {% elif 'dropbox' in service %}brand-dropbox
+                    {% else %}brand-default{% endif %}">
+
+                    {% if 'netflix' in service %}
+                        <span class="brand-letter">N</span>
+                    {% elif 'google' in service %}
+                        <i class="fa-brands fa-google"></i>
+                    {% elif 'microsoft' in service %}
+                        <i class="fa-brands fa-microsoft"></i>
+                    {% elif 'spotify' in service %}
+                        <i class="fa-brands fa-spotify"></i>
+                    {% elif 'amazon' in service %}
+                        <i class="fa-brands fa-amazon"></i>
+                    {% elif 'youtube' in service %}
+                        <i class="fa-brands fa-youtube"></i>
+                    {% elif 'apple' in service %}
+                        <i class="fa-brands fa-apple"></i>
+                    {% elif 'dropbox' in service %}
+                        <i class="fa-brands fa-dropbox"></i>
+                    {% else %}
+                        <span>{{ s.name[:1]|upper }}</span>
+                    {% endif %}
+
+                </div>
+
+                <div class="protection-service-info">
+                    <h3>{{ s.name }}</h3>
+                    <p>{{ s.category }} · {{ s.billing_cycle }}</p>
+                </div>
+
+                <span class="protection-status">
+                    <span></span> Active
+                </span>
+
+            </div>
+
+            <div class="protection-price-area">
+                <span>Upcoming renewal amount</span>
+                <div class="protection-price">
+                    ₹{{ '%.2f'|format(s.amount) }}
+                    <small>/ {{ s.billing_cycle|lower }}</small>
+                </div>
+            </div>
+
+            <div class="protection-details">
+
+                <div class="protection-detail">
+                    <span><i class="fa-regular fa-calendar"></i> Renewal date</span>
+                    <b>{{ s.next_renewal_date }}</b>
+                </div>
+
+                <div class="protection-detail">
+                    <span><i class="fa-regular fa-credit-card"></i> Payment method</span>
+                    <b>{{ s.payment_method }}</b>
+                </div>
+
+            </div>
+
+            <div class="protection-message">
+                <i class="fa-solid fa-circle-info"></i>
+                Choose your next step for this subscription.
+            </div>
+
+            <div class="protection-actions">
+
+                <form method="post"
+                      action="{{ url_for('payments.decide', item_id=s.id, decision='approve') }}">
+                    <button type="submit" class="protection-action approve-action">
+                        <i class="fa-solid fa-check"></i>
+                        Approve
+                    </button>
+                </form>
+
+                <form method="post"
+                      action="{{ url_for('payments.decide', item_id=s.id, decision='postpone') }}"
+                      class="protection-postpone-form">
+
+                    <label class="protection-date-label" for="remind-{{ s.id }}">
+                        Choose a new reminder date
+                    </label>
+
+                    <input id="remind-{{ s.id }}"
+                           name="remind_at"
+                           type="date"
+                           class="form-control"
+                           min="{{ today }}"
+                           required
+                           aria-label="Choose a later reminder date">
+
+                    <button type="submit" class="protection-action postpone-action">
+                        <i class="fa-regular fa-clock"></i>
+                        Postpone
+                    </button>
+                </form>
+
+                <form method="post"
+                      action="{{ url_for('payments.decide', item_id=s.id, decision='reject') }}"
+                      data-confirm="Record your intention to stop this subscription? You may still need to cancel it with the provider.">
+
+                    <button type="submit" class="protection-action reject-action">
+                        <i class="fa-solid fa-xmark"></i>
+                        Reject
+                    </button>
+                </form>
+
+            </div>
+
+            {% if s.cancellation_url %}
+            <a class="protection-cancel-link"
+               href="{{ s.cancellation_url }}"
+               target="_blank"
+               rel="noopener noreferrer">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                Open provider cancellation page
+            </a>
+            {% endif %}
+
+        </article>
+
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+
+    <div class="protection-empty">
+        <div class="protection-empty-icon">
+            <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <h3>All clear!</h3>
+        <p>You don't have any active subscriptions awaiting review.</p>
+        <a href="{{ url_for('subscriptions.add') }}" class="btn btn-primary">
+            <i class="fa-solid fa-plus me-2"></i>
+            Add subscription
+        </a>
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

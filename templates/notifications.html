@@ -1,0 +1,162 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Notifications{% endblock %}
+
+{% block content %}
+
+<div class="aps-notification-page">
+
+    <div class="aps-notification-heading">
+        <div>
+            <div class="eyebrow">YOUR ACTIVITY CENTRE</div>
+            <h1>Notifications</h1>
+            <p>Stay updated on renewals, reminders and payment decisions.</p>
+        </div>
+
+        <form method="post" action="{{ url_for('notifications.read_all') }}">
+            <button class="btn aps-mark-all">
+                <i class="fa-solid fa-check-double"></i>
+                Mark all as read
+            </button>
+        </form>
+    </div>
+
+    <section class="aps-notification-summary">
+        <div>
+            <span class="aps-summary-icon"><i class="fa-regular fa-bell"></i></span>
+            <div>
+                <small>All notifications</small>
+                <h3>{{ notifications|length }}</h3>
+            </div>
+        </div>
+
+        <div>
+            <span class="aps-summary-icon unread-icon"><i class="fa-solid fa-circle-dot"></i></span>
+            <div>
+                <small>Recent updates</small>
+                <h3>Stay informed</h3>
+            </div>
+        </div>
+    </section>
+
+    <section class="aps-notification-container">
+
+        <div class="aps-notification-list-heading">
+            <div>
+                <h2>Recent activity</h2>
+                <p>Your latest account updates</p>
+            </div>
+            <span class="aps-live-label">
+                <span></span> Notification centre
+            </span>
+        </div>
+
+        <div class="aps-notification-list">
+
+            {% for n in notifications %}
+
+            <article class="aps-notification-card {% if not n.is_read %}aps-unread{% endif %}">
+
+                <div class="aps-notification-symbol">
+                    {% if 'Renewal' in n.type %}
+                        <i class="fa-regular fa-calendar-check"></i>
+                    {% elif 'cancel' in n.type|lower %}
+                        <i class="fa-solid fa-ban"></i>
+                    {% elif 'payment' in n.type|lower %}
+                        <i class="fa-solid fa-credit-card"></i>
+                    {% else %}
+                        <i class="fa-solid fa-shield-halved"></i>
+                    {% endif %}
+                </div>
+
+                <div class="aps-notification-content">
+
+                    <div class="aps-notification-title-row">
+                        <h3>{{ n.title }}</h3>
+
+                        {% if not n.is_read %}
+                            <span class="aps-new-label">NEW</span>
+                        {% else %}
+                            <span class="aps-read-label">Read</span>
+                        {% endif %}
+                    </div>
+
+                    <p>{{ n.message }}</p>
+
+                    <div class="aps-notification-meta">
+                        <span>
+                            <i class="fa-regular fa-clock"></i>
+                            {{ n.created_at }}
+                        </span>
+
+                        {% if n.due_date %}
+                        <span>
+                            <i class="fa-regular fa-calendar"></i>
+                            Due: {{ n.due_date }}
+                        </span>
+                        {% endif %}
+                    </div>
+
+                </div>
+
+                <div class="aps-notification-actions">
+
+                    {% if not n.is_read %}
+                    <form method="post"
+                          action="{{ url_for('notifications.read', notification_id=n.id) }}">
+                        <button class="aps-read-button" title="Mark as read">
+                            <i class="fa-solid fa-check"></i>
+                            <span>Mark read</span>
+                        </button>
+                    </form>
+                    {% endif %}
+
+                    <form method="post"
+                          action="{{ url_for('notifications.delete', notification_id=n.id) }}"
+                          data-confirm="Delete this notification?">
+                        <button class="aps-delete-button" title="Delete notification">
+                            <i class="fa-regular fa-trash-can"></i>
+                        </button>
+                    </form>
+
+                </div>
+
+            </article>
+
+            {% else %}
+
+            <div class="aps-notification-empty">
+                <div class="aps-empty-icon">
+                    <i class="fa-regular fa-bell-slash"></i>
+                </div>
+                <h3>You're all caught up!</h3>
+                <p>There are no notifications at the moment.</p>
+                <a href="{{ url_for('dashboard.index') }}" class="btn btn-primary">
+                    Back to dashboard
+                </a>
+            </div>
+
+            {% endfor %}
+
+        </div>
+    </section>
+
+    <div class="aps-browser-notice">
+        <div>
+            <i class="fa-solid fa-bell"></i>
+            <div>
+                <b>Never miss a renewal</b>
+                <p>Allow browser notifications for reminders while this site is open.</p>
+            </div>
+        </div>
+
+        <button id="enableBrowserNotifications" class="btn aps-browser-button">
+            <i class="fa-regular fa-bell me-2"></i>
+            Enable notifications
+        </button>
+    </div>
+
+</div>
+
+{% endblock %}

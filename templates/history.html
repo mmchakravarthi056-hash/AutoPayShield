@@ -1,0 +1,220 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Payment History{% endblock %}
+
+{% block content %}
+
+<div class="history-page">
+
+    <div class="page-heading history-heading">
+        <div>
+            <div class="eyebrow">DECISION RECORDS</div>
+            <h1>Payment history</h1>
+            <p>Track all your subscription payment decisions in one place.</p>
+        </div>
+    </div>
+
+    <div class="history-info-banner">
+        <div class="history-info-icon">
+            <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <div>
+            <strong>Your decisions, clearly recorded</strong>
+            <p>
+                Approved and Rejected describe your recorded intention.
+                AutoPayShield does not verify actual bank payments.
+            </p>
+        </div>
+    </div>
+
+    <section class="panel history-panel">
+
+        <div class="history-panel-heading">
+            <div>
+                <h2>Transaction decisions</h2>
+                <p>Review your previous subscription decisions.</p>
+            </div>
+
+            <span class="history-record-label">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                Decision history
+            </span>
+        </div>
+
+        <form method="get" class="history-filter-form">
+
+            <div class="history-search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input
+                    type="search"
+                    name="q"
+                    value="{{ q }}"
+                    placeholder="Search by service name..."
+                    aria-label="Search by service name">
+            </div>
+
+            <select name="status"
+                    class="form-select history-status-filter"
+                    aria-label="Filter decisions">
+
+                <option value="">All decisions</option>
+
+                {% for x in ['Approved','Postponed','Rejected'] %}
+                <option value="{{ x }}"
+                    {% if status == x %}selected{% endif %}>
+                    {{ x }}
+                </option>
+                {% endfor %}
+
+            </select>
+
+            <button type="submit" class="btn btn-primary history-filter-btn">
+                <i class="fa-solid fa-filter me-2"></i>
+                Apply filter
+            </button>
+
+            <a href="{{ url_for('history.index') }}"
+               class="btn btn-light history-reset-btn">
+                Reset
+            </a>
+
+        </form>
+
+        <div class="history-table-wrapper">
+
+            <table class="table history-modern-table">
+
+                <thead>
+                    <tr>
+                        <th>Subscription</th>
+                        <th>Amount</th>
+                        <th>Renewal date</th>
+                        <th>User decision</th>
+                        <th>Decision date</th>
+                        <th>Payment status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for d in decisions %}
+
+                    <tr>
+
+                        <td>
+                            <div class="history-service-cell">
+                                <div class="history-service-icon">
+                                    <i class="fa-solid fa-layer-group"></i>
+                                </div>
+                                <strong>{{ d.subscription_name }}</strong>
+                            </div>
+                        </td>
+
+                        <td>
+                            <strong class="history-amount">
+                                ₹{{ '%.2f'|format(d.amount) }}
+                            </strong>
+                        </td>
+
+                        <td>
+                            <span class="history-date">
+                                <i class="fa-regular fa-calendar"></i>
+                                {{ d.renewal_date }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <div class="history-decision-cell">
+
+                                <span class="history-decision-badge
+                                    {% if d.decision|lower == 'approved' %}
+                                        decision-approved
+                                    {% elif d.decision|lower == 'rejected' %}
+                                        decision-rejected
+                                    {% else %}
+                                        decision-postponed
+                                    {% endif %}">
+
+                                    {% if d.decision|lower == 'approved' %}
+                                        <i class="fa-solid fa-check-circle"></i>
+                                    {% elif d.decision|lower == 'rejected' %}
+                                        <i class="fa-solid fa-circle-xmark"></i>
+                                    {% else %}
+                                        <i class="fa-regular fa-clock"></i>
+                                    {% endif %}
+
+                                    {{ d.decision }}
+                                </span>
+
+                                {% if d.remind_at %}
+                                <small>
+                                    Reminder: {{ d.remind_at }}
+                                </small>
+                                {% endif %}
+
+                            </div>
+                        </td>
+
+                        <td>
+                            <span class="history-created-date">
+                                {{ d.created_at }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="history-recorded-status">
+                                <i class="fa-solid fa-circle-info"></i>
+                                Decision recorded
+                            </span>
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="6">
+
+                            <div class="history-empty-state">
+
+                                <div class="history-empty-icon">
+                                    <i class="fa-solid fa-clock-rotate-left"></i>
+                                </div>
+
+                                <h3>No decisions recorded yet</h3>
+
+                                <p>
+                                    Your subscription decisions will appear here
+                                    after you review a payment.
+                                </p>
+
+                                <a href="{{ url_for('payments.index') }}"
+                                   class="btn btn-primary">
+                                    <i class="fa-solid fa-shield-halved me-2"></i>
+                                    Review subscriptions
+                                </a>
+
+                            </div>
+
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="history-footer">
+            <i class="fa-solid fa-lock"></i>
+            Your decision records are stored in your AutoPayShield account.
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

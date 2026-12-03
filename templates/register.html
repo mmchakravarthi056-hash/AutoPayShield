@@ -1,0 +1,164 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Create Account{% endblock %}
+
+{% block content %}
+
+<div class="register-page">
+
+    <div class="register-container">
+
+        <div class="register-brand">
+            <span class="register-brand-icon">
+                <i class="fa-solid fa-shield-halved"></i>
+            </span>
+            <span>AutoPay<b>Shield</b></span>
+        </div>
+
+        <div class="register-card">
+
+            <div class="register-icon">
+                <i class="fa-solid fa-user-plus"></i>
+            </div>
+
+            <div class="eyebrow">GET STARTED</div>
+
+            <h1>Create your account</h1>
+
+            <p class="register-subtitle">
+                Start managing your subscriptions and stay ahead of renewals.
+            </p>
+
+            <form method="post" action="{{ url_for('auth.register') }}"
+                  class="register-form">
+
+                <div class="register-field">
+                    <label for="name">Full name</label>
+                    <div class="register-input-wrap">
+                        <i class="fa-regular fa-user"></i>
+                        <input
+                            id="name"
+                            type="text"
+                            name="name"
+                            class="form-control"
+                            placeholder="Enter your full name"
+                            autocomplete="name"
+                            maxlength="80"
+                            required>
+                    </div>
+                </div>
+
+                <div class="register-field">
+                    <label for="email">Email address</label>
+                    <div class="register-input-wrap">
+                        <i class="fa-regular fa-envelope"></i>
+                        <input
+                            id="email"
+                            type="email"
+                            name="email"
+                            class="form-control"
+                            placeholder="Enter your email"
+                            autocomplete="email"
+                            required>
+                    </div>
+                </div>
+
+                <div class="register-field">
+                    <label for="password">Password</label>
+                    <div class="register-input-wrap">
+                        <i class="fa-solid fa-lock"></i>
+                        <input
+                            id="password"
+                            type="password"
+                            name="password"
+                            class="form-control"
+                            placeholder="Create a password"
+                            minlength="8"
+                            autocomplete="new-password"
+                            required>
+                        <button type="button"
+                                class="register-password-toggle"
+                                data-target="password"
+                                aria-label="Show password">
+                            <i class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                    <small>Use at least 8 characters.</small>
+                </div>
+
+                <div class="register-field">
+                    <label for="confirm_password">Confirm password</label>
+                    <div class="register-input-wrap">
+                        <i class="fa-solid fa-lock"></i>
+                        <input
+                            id="confirm_password"
+                            type="password"
+                            name="confirm_password"
+                            class="form-control"
+                            placeholder="Enter your password again"
+                            minlength="8"
+                            autocomplete="new-password"
+                            required>
+                        <button type="button"
+                                class="register-password-toggle"
+                                data-target="confirm_password"
+                                aria-label="Show password">
+                            <i class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="register-submit-btn">
+                    Create account
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+
+            </form>
+
+            <div class="register-divider">
+                <span>Already have an account?</span>
+            </div>
+
+            <a href="{{ url_for('auth.login') }}"
+               class="register-login-link">
+                Sign in to your account
+            </a>
+
+            <div class="register-security-note">
+                <i class="fa-solid fa-shield-halved"></i>
+                Your account information is protected.
+            </div>
+
+        </div>
+
+        <div class="register-tagline">
+            YOUR MONEY, YOUR PERMISSION.
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.querySelectorAll('.register-password-toggle').forEach(button => {
+    button.addEventListener('click', function () {
+        const input = document.getElementById(this.dataset.target);
+        const icon = this.querySelector('i');
+
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.classList.replace('fa-eye', 'fa-eye-slash');
+            this.setAttribute('aria-label', 'Hide password');
+        } else {
+            input.type = 'password';
+            icon.classList.replace('fa-eye-slash', 'fa-eye');
+            this.setAttribute('aria-label', 'Show password');
+        }
+    });
+});
+</script>
+{% endblock %}

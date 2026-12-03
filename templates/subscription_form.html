@@ -1,0 +1,160 @@
+<form method="post" class="panel premium-form-panel">
+
+    <div class="premium-form-header">
+        <div>
+            <span class="eyebrow">SUBSCRIPTION DETAILS</span>
+            <h2>{{ 'Edit subscription' if item else 'Add a new subscription' }}</h2>
+            <p>Enter your service and renewal information below.</p>
+        </div>
+        <div class="premium-form-icon">
+            <i class="fa-solid fa-layer-group"></i>
+        </div>
+    </div>
+
+    <div class="premium-form-section">
+        <h3><i class="fa-solid fa-circle-info"></i> Basic information</h3>
+
+        <div class="premium-form-grid">
+
+            <label class="premium-field">
+                Subscription name
+                <input name="name" class="form-control"
+                       maxlength="100"
+                       placeholder="e.g. Netflix"
+                       value="{{ item.name if item else '' }}" required>
+            </label>
+
+            <label class="premium-field">
+                Category
+                <select name="category" class="form-select" required>
+                    {% for c in categories %}
+                    <option value="{{ c }}"
+                        {% if item and item.category==c %}selected{% endif %}>
+                        {{ c }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </label>
+
+            <label class="premium-field">
+                Amount (INR)
+                <div class="input-group">
+                    <span class="input-group-text">₹</span>
+                    <input name="amount" class="form-control"
+                           type="number" min="0" step="0.01"
+                           placeholder="199.00"
+                           value="{{ item.amount if item else '' }}" required>
+                </div>
+            </label>
+
+            <label class="premium-field">
+                Payment method
+                <select name="payment_method" class="form-select">
+                    {% for m in methods %}
+                    <option {% if item and item.payment_method==m %}selected{% endif %}>
+                        {{ m }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </label>
+
+            <label class="premium-field">
+                Billing cycle
+                <select name="billing_cycle" class="form-select">
+                    {% for c in cycles %}
+                    <option {% if item and item.billing_cycle==c %}selected{% endif %}>
+                        {{ c }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </label>
+
+            <label class="premium-field">
+                Subscription status
+                <select name="status" class="form-select">
+                    <option {% if not item or item.status=='Active' %}selected{% endif %}>Active</option>
+                    <option {% if item and item.status=='Cancelled' %}selected{% endif %}>Cancelled</option>
+                </select>
+            </label>
+
+        </div>
+    </div>
+
+    <div class="premium-form-section">
+        <h3><i class="fa-regular fa-calendar-check"></i> Renewal schedule</h3>
+
+        <div class="premium-form-grid">
+
+            <label class="premium-field">
+                Start date
+                <input name="start_date" type="date" class="form-control"
+                       value="{{ item.start_date if item else '' }}" required>
+            </label>
+
+            <label class="premium-field">
+                Next renewal date
+                <input name="next_renewal_date" type="date" class="form-control"
+                       value="{{ item.next_renewal_date if item else '' }}" required>
+            </label>
+
+            <label class="premium-field">
+                Reminder days before
+                <input name="reminder_days" type="number" min="0" max="90"
+                       class="form-control"
+                       value="{{ item.reminder_days if item else session.get('default_reminder_days',3) }}"
+                       required>
+                <small>Choose how many days before renewal you want a reminder.</small>
+            </label>
+
+        </div>
+    </div>
+
+    <div class="premium-form-section">
+        <h3><i class="fa-solid fa-shield-halved"></i> Payment protection</h3>
+
+        <label class="premium-field">
+            Provider cancellation link (optional)
+            <input name="cancellation_url" type="url" class="form-control"
+                   value="{{ item.cancellation_url if item else '' }}"
+                   placeholder="https://provider.example/cancel">
+            <small>Use an official provider link. AutoPayShield does not cancel the plan for you.</small>
+        </label>
+
+        <label class="premium-trial-toggle">
+            <input type="checkbox" name="is_free_trial"
+                {% if item and item.is_free_trial %}checked{% endif %}>
+            <span>
+                <b>This subscription is currently in a free-trial period</b>
+                <small>Track the trial expiry and avoid unexpected renewals.</small>
+            </span>
+        </label>
+
+        <label class="premium-field">
+            Free-trial end date (if applicable)
+            <input name="trial_end_date" type="date" class="form-control"
+                   value="{{ item.trial_end_date if item and item.trial_end_date else '' }}">
+        </label>
+    </div>
+
+    <div class="premium-form-section">
+        <h3><i class="fa-regular fa-note-sticky"></i> Additional information</h3>
+
+        <label class="premium-field">
+            Description
+            <textarea name="description" class="form-control" rows="4"
+                      placeholder="Add some notes about this subscription...">{{ item.description if item else '' }}</textarea>
+        </label>
+    </div>
+
+    <div class="premium-form-actions">
+        <a class="btn btn-light" href="{{ url_for('subscriptions.index') }}">
+            Cancel
+        </a>
+
+        <button type="submit" class="btn btn-primary">
+            <i class="fa-solid fa-check me-2"></i>
+            {{ 'Save changes' if item else 'Add subscription' }}
+        </button>
+    </div>
+
+</form>

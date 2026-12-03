@@ -1,0 +1,169 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Upcoming Renewals{% endblock %}
+
+{% block content %}
+
+<div class="renewal-page">
+
+    <div class="renewal-heading">
+        <div>
+            <div class="eyebrow">REMINDER SCHEDULE</div>
+            <h1>Upcoming renewals</h1>
+            <p>Stay ahead of your subscriptions. Review every renewal before its due date.</p>
+        </div>
+
+        <a class="btn btn-primary renewal-main-btn"
+           href="{{ url_for('payments.index') }}">
+            <i class="fa-solid fa-shield-halved me-2"></i>
+            Payment protection
+            <i class="fa-solid fa-arrow-right ms-2"></i>
+        </a>
+    </div>
+
+    <div class="renewal-summary">
+        <div class="renewal-summary-card">
+            <div class="summary-icon purple">
+                <i class="fa-regular fa-calendar-check"></i>
+            </div>
+            <div>
+                <span>Scheduled renewals</span>
+                <h2>{{ subscriptions|length }}</h2>
+                <small>Active subscriptions listed</small>
+            </div>
+        </div>
+
+        <div class="renewal-summary-card">
+            <div class="summary-icon blue">
+                <i class="fa-solid fa-bell"></i>
+            </div>
+            <div>
+                <span>Reminder tracking</span>
+                <h2>Active</h2>
+                <small>Based on your saved preferences</small>
+            </div>
+        </div>
+    </div>
+
+    <section class="renewal-section">
+
+        <div class="renewal-section-heading">
+            <div>
+                <h2>Your renewal schedule</h2>
+                <p>Review the services you are currently monitoring.</p>
+            </div>
+
+            <span class="renewal-count">
+                {{ subscriptions|length }} services
+            </span>
+        </div>
+
+        {% if subscriptions %}
+
+        <div class="renewal-card-grid">
+
+            {% for s in subscriptions %}
+
+            <article class="premium-renewal-card">
+
+                <div class="renewal-card-top">
+
+                    <div class="premium-service-logo">
+                        {{ s.name[:1]|upper }}
+                    </div>
+
+                    <div class="renewal-service-info">
+                        <h3>{{ s.name }}</h3>
+                        <span>{{ s.category }}</span>
+                    </div>
+
+                    <span class="renewal-active-status">
+                        <i class="fa-solid fa-circle"></i>
+                        Active
+                    </span>
+
+                </div>
+
+                <div class="renewal-card-divider"></div>
+
+                <div class="renewal-card-details">
+
+                    <div>
+                        <span class="detail-label">Renewal date</span>
+                        <strong>
+                            <i class="fa-regular fa-calendar me-1"></i>
+                            {{ s.next_renewal_date }}
+                        </strong>
+                    </div>
+
+                    <div>
+                        <span class="detail-label">Payment method</span>
+                        <strong>
+                            <i class="fa-regular fa-credit-card me-1"></i>
+                            {{ s.payment_method }}
+                        </strong>
+                    </div>
+
+                </div>
+
+                <div class="renewal-card-bottom">
+
+                    <div>
+                        <span class="detail-label">Renewal amount</span>
+                        <div class="premium-renewal-amount">
+                            ₹{{ '%.2f'|format(s.amount) }}
+                        </div>
+                    </div>
+
+                    <a class="btn btn-primary renewal-review-btn"
+                       href="{{ url_for('payments.index') }}">
+                        Review
+                        <i class="fa-solid fa-arrow-right ms-1"></i>
+                    </a>
+
+                </div>
+
+                <div class="renewal-reminder-note">
+                    <i class="fa-regular fa-bell"></i>
+                    Reminder {{ s.reminder_days }} days before renewal
+                </div>
+
+            </article>
+
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <div class="renewal-empty-state">
+            <div class="empty-calendar-icon">
+                <i class="fa-regular fa-calendar-check"></i>
+            </div>
+
+            <h3>No upcoming renewals</h3>
+            <p>Your active subscriptions will appear here when available.</p>
+
+            <a href="{{ url_for('subscriptions.add') }}"
+               class="btn btn-primary">
+                <i class="fa-solid fa-plus me-2"></i>
+                Add subscription
+            </a>
+        </div>
+
+        {% endif %}
+
+    </section>
+
+    <div class="renewal-information">
+        <i class="fa-solid fa-circle-info"></i>
+        <span>
+            AutoPayShield helps you review renewal reminders and record your
+            decisions. It does not directly control or cancel bank payments.
+        </span>
+    </div>
+
+</div>
+
+{% endblock %}

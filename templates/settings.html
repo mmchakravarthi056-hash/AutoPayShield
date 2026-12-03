@@ -1,0 +1,176 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Settings{% endblock %}
+
+{% block content %}
+
+<div class="settings-page">
+
+    <div class="page-heading">
+        <div>
+            <div class="eyebrow">ACCOUNT PREFERENCES</div>
+            <h1>Settings</h1>
+            <p>Manage your personal information and account security.</p>
+        </div>
+        <div class="settings-heading-icon">
+            <i class="fa-solid fa-sliders"></i>
+        </div>
+    </div>
+
+    <div class="settings-layout">
+
+        <!-- Profile settings -->
+        <section class="settings-card">
+
+            <div class="settings-card-heading">
+                <div class="settings-card-icon profile-icon">
+                    <i class="fa-regular fa-user"></i>
+                </div>
+                <div>
+                    <h2>Profile and reminders</h2>
+                    <p>Manage your account preferences</p>
+                </div>
+            </div>
+
+            <form method="post" class="settings-form">
+
+                <input type="hidden" name="action" value="profile">
+
+                <div class="settings-field">
+                    <label for="settings-name">Full name</label>
+                    <input
+                        id="settings-name"
+                        class="form-control"
+                        name="name"
+                        value="{{ user.name }}"
+                        maxlength="80"
+                        required>
+                </div>
+
+                <div class="settings-field">
+                    <label for="settings-email">Email address</label>
+                    <input
+                        id="settings-email"
+                        class="form-control"
+                        value="{{ user.email }}"
+                        disabled>
+                    <small>Email address cannot be changed here.</small>
+                </div>
+
+                <div class="settings-field">
+                    <label for="reminder-days">Default reminder days</label>
+                    <input
+                        id="reminder-days"
+                        class="form-control"
+                        type="number"
+                        name="default_reminder_days"
+                        min="0"
+                        max="90"
+                        value="{{ user.default_reminder_days }}">
+                    <small>Choose how many days before renewal you want a reminder.</small>
+                </div>
+
+                <div class="settings-notification-option">
+                    <div>
+                        <b>Browser notifications</b>
+                        <p>Receive reminder alerts while AutoPayShield is open.</p>
+                    </div>
+
+                    <label class="settings-switch">
+                        <input
+                            type="checkbox"
+                            name="browser_notifications"
+                            {% if user.browser_notifications %}checked{% endif %}>
+                        <span class="settings-switch-slider"></span>
+                    </label>
+                </div>
+
+                <button type="submit" class="btn btn-primary settings-save-btn">
+                    <i class="fa-solid fa-check me-2"></i>
+                    Save preferences
+                </button>
+
+            </form>
+
+            <div class="settings-logout-area">
+                <div>
+                    <b>Sign out of your account</b>
+                    <small>End your current session securely.</small>
+                </div>
+
+                <a href="{{ url_for('auth.logout') }}"
+                   class="btn btn-outline-danger">
+                    <i class="fa-solid fa-arrow-right-from-bracket me-2"></i>
+                    Log out
+                </a>
+            </div>
+
+        </section>
+
+        <!-- Password settings -->
+        <section class="settings-card">
+
+            <div class="settings-card-heading">
+                <div class="settings-card-icon password-icon">
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+                <div>
+                    <h2>Change password</h2>
+                    <p>Keep your account protected</p>
+                </div>
+            </div>
+
+            <form method="post" class="settings-form">
+
+                <input type="hidden" name="action" value="password">
+
+                <div class="settings-field">
+                    <label for="current-password">Current password</label>
+                    <input
+                        id="current-password"
+                        class="form-control"
+                        type="password"
+                        name="current_password"
+                        required
+                        autocomplete="current-password">
+                </div>
+
+                <div class="settings-field">
+                    <label for="new-password">New password</label>
+                    <input
+                        id="new-password"
+                        class="form-control"
+                        type="password"
+                        name="new_password"
+                        minlength="8"
+                        required
+                        autocomplete="new-password">
+                    <small>Use at least 8 characters.</small>
+                </div>
+
+                <button type="submit" class="btn btn-primary settings-save-btn">
+                    <i class="fa-solid fa-shield-halved me-2"></i>
+                    Update password
+                </button>
+
+            </form>
+
+            <div class="settings-security-note">
+                <i class="fa-solid fa-shield-halved"></i>
+                <span>Your password is used to protect access to your AutoPayShield account.</span>
+            </div>
+
+        </section>
+
+    </div>
+
+    <div class="settings-disclaimer">
+        <i class="fa-solid fa-circle-info"></i>
+        Browser notifications require localhost or HTTPS and your browser's permission.
+        This setting only changes browser alerts.
+    </div>
+
+</div>
+
+{% endblock %}

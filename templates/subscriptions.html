@@ -1,0 +1,237 @@
+{% extends 'base.html' %}
+
+{% block title %}My Subscriptions{% endblock %}
+
+{% block content %}
+
+{% set logo_map = {
+    'netflix': 'https://cdn.simpleicons.org/netflix/E50914',
+    'spotify': 'https://cdn.simpleicons.org/spotify/1DB954',
+    'youtube premium': 'https://cdn.simpleicons.org/youtube/FF0000',
+    'youtube': 'https://cdn.simpleicons.org/youtube/FF0000',
+    'google one': 'https://cdn.simpleicons.org/googleone/4285F4',
+    'google': 'https://cdn.simpleicons.org/google/4285F4',
+    'microsoft 365': 'https://cdn.simpleicons.org/microsoft365/D83B01',
+    'microsoft': 'https://cdn.simpleicons.org/microsoft/5E5E5E',
+    'amazon prime': 'https://cdn.simpleicons.org/amazonprime/00A8E1',
+    'amazon': 'https://cdn.simpleicons.org/amazon/FF9900',
+    'disney+': 'https://cdn.simpleicons.org/disneyplus/113CCF',
+    'chatgpt': 'https://cdn.simpleicons.org/openai/000000'
+} %}
+
+<div class="page-heading subscriptions-heading">
+    <div>
+        <div class="eyebrow">YOUR SERVICES</div>
+        <h1>My subscriptions</h1>
+        <p>Manage your services and keep track of upcoming renewals.</p>
+    </div>
+
+    <a class="btn btn-primary subscription-add-btn"
+       href="{{ url_for('subscriptions.add') }}">
+        <i class="fa-solid fa-plus me-2"></i>
+        Add subscription
+    </a>
+</div>
+
+<section class="panel subscriptions-panel">
+
+    <div class="subscriptions-toolbar">
+        <div>
+            <h2>Your services</h2>
+            <p>{{ subscriptions|length }} subscription records</p>
+        </div>
+    </div>
+
+    <form method="get" class="subscription-filter-form">
+
+        <div class="subscription-search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input
+                type="search"
+                name="q"
+                value="{{ search }}"
+                placeholder="Search subscriptions..."
+                aria-label="Search subscriptions">
+        </div>
+
+        <select name="status"
+                class="form-select subscription-status-filter"
+                aria-label="Filter by status">
+
+            <option value="">All statuses</option>
+
+            <option value="Active"
+                {% if status == 'Active' %}selected{% endif %}>
+                Active
+            </option>
+
+            <option value="Cancelled"
+                {% if status == 'Cancelled' %}selected{% endif %}>
+                Cancelled
+            </option>
+
+        </select>
+
+        <button type="submit" class="btn btn-primary subscription-filter-btn">
+            <i class="fa-solid fa-filter me-2"></i>
+            Apply filters
+        </button>
+
+        <a href="{{ url_for('subscriptions.index') }}"
+           class="btn btn-light subscription-reset-btn">
+            Reset
+        </a>
+
+    </form>
+
+    <div class="subscription-table-wrapper">
+
+        <table class="table subscription-modern-table">
+
+            <thead>
+                <tr>
+                    <th>Service</th>
+                    <th>Amount</th>
+                    <th>Billing cycle</th>
+                    <th>Next renewal</th>
+                    <th>Payment method</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for s in subscriptions %}
+
+                {% set service_key = s.name|lower|replace(' (demo)', '')|trim %}
+                {% set service_logo = logo_map.get(service_key) %}
+
+                <tr>
+
+                    <td>
+                        <div class="subscription-service-cell">
+
+                            <div class="subscription-brand-icon">
+
+                                {% if service_logo %}
+                                <img
+                                    src="{{ service_logo }}"
+                                    alt="{{ s.name }} logo"
+                                    loading="lazy"
+                                    onerror="this.style.display='none';this.nextElementSibling.style.display='grid';">
+                                {% endif %}
+
+                                <span class="service-initial"
+                                    {% if service_logo %}style="display:none"{% endif %}>
+                                    {{ s.name[:1]|upper }}
+                                </span>
+
+                            </div>
+
+                            <div class="subscription-service-info">
+                                <strong>{{ s.name }}</strong>
+                                <small>{{ s.category }}</small>
+                            </div>
+
+                        </div>
+                    </td>
+
+                    <td>
+                        <strong class="subscription-price">
+                            ₹{{ '%.2f'|format(s.amount) }}
+                        </strong>
+                    </td>
+
+                    <td>
+                        <span class="billing-cycle-label">
+                            {{ s.billing_cycle }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="renewal-date-label">
+                            <i class="fa-regular fa-calendar"></i>
+                            {{ s.next_renewal_date }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="payment-method-label">
+                            {{ s.payment_method }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="subscription-status-badge
+                            {% if s.status|lower == 'active' %}
+                                status-active
+                            {% elif s.status|lower == 'cancelled' %}
+                                status-cancelled
+                            {% else %}
+                                status-other
+                            {% endif %}">
+                            <span class="status-indicator"></span>
+                            {{ s.status }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <div class="subscription-actions">
+
+                            <a class="subscription-edit-btn"
+                               title="Edit subscription"
+                               href="{{ url_for('subscriptions.edit', item_id=s.id) }}">
+                                <i class="fa-regular fa-pen-to-square"></i>
+                            </a>
+
+                            <form method="post"
+                                  action="{{ url_for('subscriptions.delete', item_id=s.id) }}"
+                                  data-confirm="Delete this subscription?">
+
+                                <button type="submit"
+                                        class="subscription-delete-btn"
+                                        title="Delete subscription">
+                                    <i class="fa-regular fa-trash-can"></i>
+                                </button>
+
+                            </form>
+
+                        </div>
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="7">
+                        <div class="subscription-empty-state">
+                            <i class="fa-solid fa-layer-group"></i>
+                            <h3>No subscriptions found</h3>
+                            <p>Try another search or add your first subscription.</p>
+                            <a href="{{ url_for('subscriptions.add') }}"
+                               class="btn btn-primary">
+                                <i class="fa-solid fa-plus me-2"></i>
+                                Add subscription
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <div class="subscription-table-footer">
+        <i class="fa-solid fa-circle-info"></i>
+        Demo examples are labelled "(demo)". No bank payment is verified in this application.
+    </div>
+
+</section>
+
+{% endblock %}
